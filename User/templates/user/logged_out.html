@@ -1,0 +1,22 @@
+{% extends "products/base.html" %}
+{% block title %}Logged Out{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <h5>Categories</h5>
+    {% include "products/category_sidebar.html" %}
+  </div>
+  <div class="col-md-9">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">You have been logged out</h4>
+        <p class="text-muted mb-3">Choose an option below to continue.</p>
+        <a class="btn btn-primary me-2" href="{% url 'user:login' %}">Login</a>
+        <a class="btn btn-outline-secondary" href="{% url 'user:register' %}">Register</a>
+        <a class="btn btn-link" href="{% url 'home' %}">Go to Home</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

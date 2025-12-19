@@ -1,0 +1,58 @@
+{% extends "products/base.html" %}
+{% block title %}Order {{ order.order_id }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <h5>Categories</h5>
+    {% include "products/category_sidebar.html" %}
+  </div>
+  <div class="col-md-9">
+    <h3 class="mb-3">Order {{ order.order_id }}</h3>
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Status:</strong> <span class="badge bg-secondary">{{ order.get_status_display }}</span></p>
+            <p class="mb-1"><strong>Placed:</strong> {{ order.created_at }}</p>
+            <p class="mb-1"><strong>Total:</strong> Rs {{ order.total }}</p>
+          </div>
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Name:</strong> {{ order.full_name }}</p>
+            <p class="mb-1"><strong>Phone:</strong> {{ order.phone_number }}</p>
+            <p class="mb-1"><strong>Address:</strong> {{ order.delivery_address }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th style="width:80px;">Image</th>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>
+                {% if item.product.product_image %}
+                  <img src="{{ item.product.product_image.url }}" alt="{{ item.product.name }}" style="width:80px; aspect-ratio:1/1; object-fit:cover;">
+                {% endif %}
+              </td>
+              <td><a href="{% url 'products:product_detail' item.product.id %}">{{ item.product.name }}</a></td>
+              <td>Rs {{ item.price }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>Rs {{ item.subtotal }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

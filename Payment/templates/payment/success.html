@@ -1,0 +1,27 @@
+{% extends "products/base.html" %}
+{% block title %}Payment Success{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <h5>Categories</h5>
+    {% include "products/category_sidebar.html" %}
+  </div>
+  <div class="col-md-9">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Payment Status</h4>
+        <p class="mb-1">Order ID: <strong>{{ order.order_id }}</strong></p>
+        <p class="mb-1">Payment Method: <strong>{{ payment.payment_method }}</strong></p>
+        <p class="mb-3">Payment Status: <span class="badge {% if payment.payment_status == 'SUCCESS' %}bg-success{% elif payment.payment_status == 'FAILED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ payment.payment_status }}</span></p>
+        {% if payment.transaction_id %}
+          <p class="mb-3">Transaction ID: <code>{{ payment.transaction_id }}</code></p>
+        {% endif %}
+        <a class="btn btn-primary" href="{% url 'orders:detail' order.order_id %}">View Order</a>
+        <a class="btn btn-outline-secondary" href="{% url 'orders:index' %}">Order History</a>
+        <a class="btn btn-secondary" href="{% url 'home' %}">Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

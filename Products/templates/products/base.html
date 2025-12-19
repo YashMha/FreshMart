@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Grocery Store{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">FreshMart</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'products:product_list' %}">Products</a></li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'cart:index' %}">
+                        Cart
+                        {% if cart_count %}<span class="badge bg-success">{{ cart_count }}</span>{% endif %}
+                    </a>
+                </li>
+                {% if user.is_authenticated %}
+                  <li class="nav-item"><a class="nav-link" href="{% url 'user:profile' %}">Profile</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'user:logout' %}">Logout</a></li>
+                {% else %}
+                  <li class="nav-item"><a class="nav-link" href="{% url 'user:login' %}">Login</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'user:register' %}">Register</a></li>
+                {% endif %}
+            </ul>
+            <div class="position-relative">
+              <form class="d-flex me-2" method="get" action="{% if active_category_slug %}{% url 'products:category_products' slug=active_category_slug %}{% else %}{% url 'products:product_list' %}{% endif %}">
+                  <input id="global-search" class="form-control me-2" type="search" name="q" placeholder="Search products" value="{{ q|default:'' }}" data-suggestions-url="{% url 'products:search_suggestions' %}">
+                  <button class="btn btn-outline-light" type="submit">Search</button>
+              </form>
+              <div id="search-suggestions" class="list-group" style="position:absolute; top:100%; left:0; right:0; z-index:1000;"></div>
+            </div>
+            
+        </div>
+    </div>
+</nav>
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    const cartForms = document.querySelectorAll('form.js-add-to-cart-form');
+    cartForms.forEach(form => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: new FormData(form)
+        });
+        try {
+          const data = await res.json();
+          if (data && typeof data.cart_count !== 'undefined') {
+            const badge = document.querySelector('.navbar .badge');
+            if (badge) badge.textContent = data.cart_count;
+          }
+        } catch {}
+      });
+    });
+    const input = document.getElementById('global-search');
+    const list = document.getElementById('search-suggestions');
+    let timer;
+    input.addEventListener('input', function() {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (!q) { list.innerHTML = ''; return; }
+      timer = setTimeout(async () => {
+        const url = input.dataset.suggestionsUrl + '?q=' + encodeURIComponent(q);
+        const res = await fetch(url);
+        const data = await res.json();
+        list.innerHTML = '';
+        (data.results || []).forEach(item => {
+          const a = document.createElement('a');
+          a.href = item.url;
+          a.className = 'list-group-item list-group-item-action d-flex align-items-center';
+          a.innerHTML = `
+            ${item.image ? '<img src="'+item.image+'" style="width:32px;height:32px;object-fit:cover;aspect-ratio:1/1;" class="me-2"/>' : ''}
+            <div>
+              <div>${item.name}</div>
+              <small class="text-muted">${item.category} • Rs ${item.price}</small>
+            </div>
+          `;
+          list.appendChild(a);
+        });
+      }, 200);
+    });
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('global-search').contains(e.target)) {
+        if (!document.getElementById('search-suggestions').contains(e.target)) {
+          document.getElementById('search-suggestions').innerHTML = '';
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>

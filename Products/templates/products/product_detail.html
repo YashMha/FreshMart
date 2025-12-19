@@ -1,0 +1,134 @@
+{% extends "products/base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="row g-0">
+        <div class="col-md-4">
+            {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" class="img-fluid rounded-start" alt="{{ product.name }}" style="aspect-ratio:1/1; object-fit:cover; width:100%;">
+            {% endif %}
+        </div>
+        <div class="col-md-8">
+            <div class="card-body">
+                <h3 class="card-title">{{ product.name }}</h3>
+                <p class="text-muted">{{ product.category.name }}</p>
+                <p class="lead">Rs {{ product.price }}</p>
+                <p>{{ product.description }}</p>
+                <p>In stock: {{ product.stock_quantity }}</p>
+                <div class="mt-3">
+                    <form method="post" action="{% url 'cart:add' product_id=product.id %}" class="d-inline js-add-to-cart-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Add to Cart</button>
+                    </form>
+                    <a class="btn btn-secondary" href="{% url 'products:product_list' %}">Back to list</a>
+                </div>
+                <hr>
+                <h5 class="mb-3">Reviews</h5>
+                <form method="post" action="{% url 'products:add_review' pk=product.id %}" class="mb-3">
+                    {% csrf_token %}
+                    <div class="row g-2">
+                        <div class="col-auto">
+                            <select name="rating" class="form-select">
+                                <option value="5">5</option>
+                                <option value="4">4</option>
+                                <option value="3">3</option>
+                                <option value="2">2</option>
+                                <option value="1">1</option>
+                            </select>
+                        </div>
+                        <div class="col">
+                            <input type="text" name="comment" class="form-control" placeholder="Share your feedback">
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-outline-primary" type="submit">Submit</button>
+                        </div>
+                    </div>
+                </form>
+                {% if reviews %}
+                  <p class="text-muted">Average Rating: {{ avg_rating }}/5 • {{ reviews|length }} reviews</p>
+                  <ul class="list-group">
+                    {% for r in reviews %}
+                      <li class="list-group-item">
+                        <strong>{{ r.user.username }}</strong> • {{ r.rating }}/5
+                        {% if r.comment %}<div class="text-muted">{{ r.comment }}</div>{% endif %}
+                        <small class="text-muted">{{ r.created_at }}</small>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% else %}
+                  <div class="text-muted">No reviews yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<div class="mt-4">
+  <h5 class="mb-3">Related Products</h5>
+  <div class="row">
+    {% for p in related_products %}
+      <div class="col-6 col-md-3 mb-3">
+        <div class="card h-100">
+          {% if p.product_image %}
+            <img src="{{ p.product_image.url }}" alt="{{ p.name }}" style="aspect-ratio:1/1; object-fit:cover;">
+          {% endif %}
+          <div class="card-body">
+            <h6 class="card-title"><a href="{% url 'products:product_detail' p.id %}">{{ p.name }}</a></h6>
+            <p class="text-muted">{{ p.category.name }}</p>
+            <p class="fw-bold">Rs {{ p.price }}</p>
+            <form method="post" action="{% url 'cart:add' product_id=p.id %}" class="js-add-to-cart-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-primary">Add to Cart</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+<div class="mt-4">
+  <h5 class="mb-3">Popular Products</h5>
+  <div class="row">
+    {% for p in popular_products %}
+      <div class="col-6 col-md-3 mb-3">
+        <div class="card h-100">
+          {% if p.product_image %}
+            <img src="{{ p.product_image.url }}" alt="{{ p.name }}" style="aspect-ratio:1/1; object-fit:cover;">
+          {% endif %}
+          <div class="card-body">
+            <h6 class="card-title"><a href="{% url 'products:product_detail' p.id %}">{{ p.name }}</a></h6>
+            <p class="text-muted">{{ p.category.name }}</p>
+            <p class="fw-bold">Rs {{ p.price }}</p>
+            <form method="post" action="{% url 'cart:add' product_id=p.id %}" class="js-add-to-cart-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-primary">Add to Cart</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+<div class="mt-4">
+  <h5 class="mb-3">Featured Products</h5>
+  <div class="row">
+    {% for p in featured_products %}
+      <div class="col-6 col-md-3 mb-3">
+        <div class="card h-100">
+          {% if p.product_image %}
+            <img src="{{ p.product_image.url }}" alt="{{ p.name }}" style="aspect-ratio:1/1; object-fit:cover;">
+          {% endif %}
+          <div class="card-body">
+            <h6 class="card-title"><a href="{% url 'products:product_detail' p.id %}">{{ p.name }}</a></h6>
+            <p class="text-muted">{{ p.category.name }}</p>
+            <p class="fw-bold">Rs {{ p.price }}</p>
+            <form method="post" action="{% url 'cart:add' product_id=p.id %}" class="js-add-to-cart-form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-primary">Add to Cart</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

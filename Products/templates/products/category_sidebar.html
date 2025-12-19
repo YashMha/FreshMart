@@ -1,0 +1,10 @@
+<div class="list-group">
+  {% for cat in categories %}
+    <a href="{% url 'products:category_products' slug=cat.slug %}"
+       class="list-group-item list-group-item-action {% if active_category_slug == cat.slug %}active{% endif %}">
+      {{ cat.name }}
+    </a>
+  {% empty %}
+    <div class="text-muted">No categories</div>
+  {% endfor %}
+</div>

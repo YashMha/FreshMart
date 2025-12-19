@@ -1,0 +1,60 @@
+{% extends "products/base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="py-5 text-center bg-light rounded">
+  <div class="container">
+    <h1 class="display-5 fw-bold">Fresh groceries at your doorstep</h1>
+    <p class="lead text-muted">Shop categories and discover featured products</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'products:product_list' %}">Shop Now</a>
+  </div>
+  </section>
+
+<section class="mt-4">
+  <div class="container">
+    <h3 class="mb-3">Categories</h3>
+    <div class="row">
+      {% for cat in categories %}
+        <div class="col-6 col-md-3 mb-3">
+          <a href="{% url 'products:category_products' slug=cat.slug %}" class="text-decoration-none">
+            <div class="card h-100">
+              <div class="card-body text-center">
+                <h6 class="card-title">{{ cat.name }}</h6>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% empty %}
+        <div class="text-muted">No categories available</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="mt-4">
+  <div class="container">
+    <h3 class="mb-3">Featured Products</h3>
+    <div class="row">
+      {% for p in featured_products %}
+        <div class="col-6 col-md-3 mb-3">
+          <div class="card h-100">
+            {% if p.product_image %}
+              <img src="{{ p.product_image.url }}" alt="{{ p.name }}" style="aspect-ratio:1/1; object-fit:cover;">
+            {% endif %}
+            <div class="card-body">
+              <h6 class="card-title"><a href="{% url 'products:product_detail' p.id %}">{{ p.name }}</a></h6>
+              <p class="text-muted">{{ p.category.name }}</p>
+              <p class="fw-bold">Rs {{ p.price }}</p>
+              <form method="post" action="{% url 'cart:add' product_id=p.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-primary">Add to Cart</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="text-muted">No featured products found</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

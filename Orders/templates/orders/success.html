@@ -1,0 +1,29 @@
+{% extends "products/base.html" %}
+{% block title %}Order Placed{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <h5>Categories</h5>
+    {% include "products/category_sidebar.html" %}
+  </div>
+  <div class="col-md-9">
+    <div class="alert alert-success">
+      Your order has been placed successfully.
+    </div>
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title mb-2">Order {{ order.order_id }}</h5>
+        <p class="mb-1"><strong>Status:</strong> <span class="badge bg-secondary">{{ order.get_status_display }}</span></p>
+        <p class="mb-1"><strong>Total:</strong> Rs {{ order.total }}</p>
+        <p class="mb-1"><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" href="{% url 'orders:detail' order_id=order.order_id %}">View Order Details</a>
+      <a class="btn btn-outline-secondary" href="{% url 'orders:index' %}">Go to Order History</a>
+      <a class="btn btn-outline-dark" href="{% url 'home' %}">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

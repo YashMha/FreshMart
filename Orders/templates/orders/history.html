@@ -1,0 +1,46 @@
+{% extends "products/base.html" %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <h5>Categories</h5>
+    {% include "products/category_sidebar.html" %}
+  </div>
+  <div class="col-md-9">
+    <h3 class="mb-3">Order History</h3>
+    {% if orders %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>{{ order.order_id }}</td>
+                <td>{{ order.created_at }}</td>
+                <td>
+                  <span class="badge bg-secondary">{{ order.get_status_display }}</span>
+                </td>
+                <td>Rs {{ order.total }}</td>
+                <td>
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'orders:detail' order_id=order.order_id %}">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-info">No orders yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
